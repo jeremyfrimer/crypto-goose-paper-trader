@@ -189,10 +189,23 @@ def build_dashboard_json(state: dict, price_map: dict[str, float], out_path: str
     juice_30d_tokens = sum(int(r.get("tokens_in", 0)) + int(r.get("tokens_out", 0)) for r in logs_30d)
     juice_30d_searches = sum(int(r.get("search_queries", 0)) for r in logs_30d)
 
-    # BTC benchmark return
+    def _calc_cagr_pct(equity_history: list, end_val: float, start_val: float) -> float | None:
+        if not equity_history or start_val <= 0 or end_val <= 0:
+            return None
+        first_dt = datetime.strptime(equity_history[0]["date"], "%Y-%m-%d")
+        last_dt = datetime.strptime(equity_history[-1]["date"], "%Y-%m-%d")
+        days = (last_dt - first_dt).days
+        if days < 7:
+            return None  # Wait 7 days so Day-1 fees don't distort annualized CAGR
+        years = days / 365.25
+        return round((((end_val / start_val) ** (1.0 / years)) - 1.0) * 100.0, 1)
+
+    # BTC benchmark return & CAGR
     btc_start = state.get("btc_start_price")
     btc_now = state.get("latest_btc_regime", {}).get("btc_price")
     btc_ret_pct = round(((btc_now / btc_start) - 1.0) * 100.0, 2) if (btc_start and btc_now) else 0.0
+    ref_hist = state["arms"]["goose"]["equity_history"]
+    btc_cagr_pct = _calc_cagr_pct(ref_hist, btc_now, btc_start) if (btc_start and btc_now) else None
 
     arms_summary = {}
     all_recent_trades = []
@@ -238,10 +251,13 @@ def build_dashboard_json(state: dict, price_map: dict[str, float], out_path: str
         for tr in a["trades"][-30:]:
             all_recent_trades.append({"arm": k, **tr})
 
+        cagr_pct = _calc_cagr_pct(a["equity_history"], eq_now, STARTING_CASH)
+
         arms_summary[k] = {
             "equity": round(eq_now, 2),
             "cash": round(float(a["cash"]), 2),
             "return_pct": ret_pct,
+            "cagr_pct": cagr_pct,
             "alpha_vs_btc_pct": alpha_vs_btc,
             "max_dd_pct": round(max_dd, 2),
             "exposure_pct": a["equity_history"][-1]["exposure_pct"] if a["equity_history"] else 0.0,
@@ -258,6 +274,7 @@ def build_dashboard_json(state: dict, price_map: dict[str, float], out_path: str
         "starting_cash": STARTING_CASH,
         "btc_regime": state.get("latest_btc_regime", {}),
         "btc_return_pct": btc_ret_pct,
+        "btc_cagr_pct": btc_cagr_pct,
         "gemini_juice_30d": {
             "cost_usd": juice_30d_usd,
             "calls": juice_30d_calls,
