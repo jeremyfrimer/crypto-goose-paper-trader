@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-28 23:32 UTC",
+  "updated_at_utc": "2026-12-28 23:41 UTC",
   "last_run_date": "2026-12-27",
   "starting_cash": 10000.0,
   "btc_regime": {
@@ -11,11 +11,11 @@
   },
   "btc_return_pct": 0.0,
   "gemini_juice_30d": {
-    "cost_usd": 0.0,
-    "calls": 0,
-    "tokens": 0,
-    "searches": 0,
-    "model": "gemini-2.5-flash"
+    "cost_usd": 0.1158,
+    "calls": 9,
+    "tokens": 5392,
+    "searches": 8,
+    "model": "gemini-3.5-flash-lite"
   },
   "arms": {
     "goose": {
@@ -57,36 +57,82 @@
       ]
     },
     "pure_gemini": {
-      "equity": 10000.0,
-      "cash": 10000.0,
-      "return_pct": 0.0,
-      "alpha_vs_btc_pct": 0.0,
-      "max_dd_pct": 0.0,
-      "exposure_pct": 0.0,
-      "last_notes": "No candidates evaluated.",
-      "holdings": [],
+      "equity": 9990.0,
+      "cash": 4990.0,
+      "return_pct": -0.1,
+      "alpha_vs_btc_pct": -0.1,
+      "max_dd_pct": -0.1,
+      "exposure_pct": 50.1,
+      "last_notes": "BTC macro regime remains decidedly bearish (z_ma -1.81), warranting caution. We select ZEC-USD and TAO22974-USD as they show strong short-term relative momentum and positive fundamental catalysts (ETF inflows and runtime upgrades) with probabilities to beat BTC above 0.55.",
+      "holdings": [
+        {
+          "ticker": "ZEC-USD",
+          "weight_pct": 25.0,
+          "entry_price": 795.067078,
+          "current_price": 795.067078,
+          "entry_date": "2026-12-27",
+          "pnl_pct": 0.0,
+          "risk_flag": "none",
+          "prob_beat_btc_14d": 0.58,
+          "rationale": "Zcash has benefited from strong institutional spot ETF inflows and positive mention in Anthropic's cryptography notes, driving a recent holiday rally and robust 7-day performance."
+        },
+        {
+          "ticker": "TAO22974-USD",
+          "weight_pct": 25.0,
+          "entry_price": 181.690613,
+          "current_price": 181.690613,
+          "entry_date": "2026-12-27",
+          "pnl_pct": 0.0,
+          "risk_flag": "none",
+          "prob_beat_btc_14d": 0.58,
+          "rationale": "Bittensor benefits from positive fundamental momentum following its V508 runtime upgrade in mid-December 2026, which introduced a daily supply burn of roughly 1,000 TAO, alongside the implementation of post-quantum network security."
+        }
+      ],
       "equity_history": [
         {
           "date": "2026-12-27",
-          "equity": 10000.0,
-          "cash": 10000.0,
-          "exposure_pct": 0.0,
+          "equity": 9990.0,
+          "cash": 4990.0,
+          "exposure_pct": 50.1,
           "btc_equity": 10000.0
         }
       ]
     }
   },
-  "recent_trades": [],
+  "recent_trades": [
+    {
+      "arm": "pure_gemini",
+      "date": "2026-12-27",
+      "side": "BUY",
+      "ticker": "ZEC-USD",
+      "qty": 3.144389,
+      "price": 795.067078,
+      "notional": 2500.0,
+      "fee": 5.0,
+      "reason": "New entry"
+    },
+    {
+      "arm": "pure_gemini",
+      "date": "2026-12-27",
+      "side": "BUY",
+      "ticker": "TAO22974-USD",
+      "qty": 13.759654,
+      "price": 181.690613,
+      "notional": 2500.0,
+      "fee": 5.0,
+      "reason": "New entry"
+    }
+  ],
   "llm_usage_recent": [
     {
       "date": "2026-12-27",
-      "model": "gemini-2.5-flash",
-      "tokens_in": 0,
-      "tokens_out": 0,
-      "search_queries": 0,
-      "calls": 0,
-      "cost_usd": 0.0,
-      "status": "partial"
+      "model": "gemini-3.5-flash-lite",
+      "tokens_in": 4414,
+      "tokens_out": 978,
+      "search_queries": 8,
+      "calls": 9,
+      "cost_usd": 0.115769,
+      "status": "success"
     }
   ]
 }
