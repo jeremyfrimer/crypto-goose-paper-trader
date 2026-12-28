@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Goose — Automated Paper Trader Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --green: #3fb950;
+      --red: #f85149;
+      --blue: #58a6ff;
+      --purple: #bc8cff;
+      --amber: #d29922;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      max-width: 1320px;
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .meta { color: var(--muted); font-size: 0.88rem; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-bull { background: rgba(63,185,80,0.18); color: var(--green); border: 1px solid var(--green); }
+    .badge-bear { background: rgba(248,81,73,0.18); color: var(--red); border: 1px solid var(--red); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.65rem; font-weight: 700; margin: 6px 0 4px; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .juice-card { border-color: var(--amber); }
+    .juice-val { color: var(--amber); }
+    .chart-box { height: 360px; margin-bottom: 20px; }
+    .section-title { font-size: 1.1rem; font-weight: 600; margin: 22px 0 10px; }
+    .arms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .arm-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .arm-notes {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--border);
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      border-radius: 4px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+    .flag-none { color: var(--muted); }
+    .flag-warn { color: var(--red); font-weight: 600; }
+    .side-buy { color: var(--green); font-weight: 600; }
+    .side-sell { color: var(--red); font-weight: 600; }
+    .empty-msg { color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 10px 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Crypto Goose — Automated Paper Trader</h1>
+      <div class="meta" id="meta-line">Loading dashboard data...</div>
+    </div>
+    <div id="regime-badge"></div>
+  </header>
+
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <div class="card chart-box">
+    <canvas id="equityChart"></canvas>
+  </div>
+
+  <div class="section-title">What It's Doing Now (Live Paper Holdings)</div>
+  <div class="arms-grid" id="arms-grid"></div>
+
+  <div class="section-title">What It's Done (Recent Paper Trades)</div>
+  <div class="card" style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Arm</th><th>Side</th><th>Ticker</th><th>Price</th><th>Notional</th><th>Fee</th><th>Reason</th>
+        </tr>
+      </thead>
+      <tbody id="trades-body"></tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Gemini Juice Log (Recent Daily Runs)</div>
+  <div class="card" style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Model</th><th>Calls</th><th>Searches</th><th>Tokens (In / Out)</th><th>Cost (USD)</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="llm-body"></tbody>
+    </table>
+  </div>
+
+<script>
+const ARM_META = {
+  goose:       { label: "Crypto Goose 3.92", color: "#3fb950" },
+  hybrid:      { label: "Goose + Gemini Hybrid", color: "#58a6ff" },
+  pure_gemini: { label: "Pure Gemini (LLM)", color: "#bc8cff" }
+};
+
+function fmtPct(v) {
+  if (v === null || v === undefined || isNaN(v)) return "—";
+  const sign = v >= 0 ? "+" : "";
+  return `${sign}${Number(v).toFixed(2)}%`;
+}
+function clsPct(v) { return v >= 0 ? "pos" : "neg"; }
+
+async function init() {
+  let data;
+  try {
+    const res = await fetch("data/dashboard.json?t=" + Date.now());
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    data = await res.json();
+  } catch (e) {
+    document.getElementById("meta-line").textContent =
+      "Waiting for first GitHub Actions run to generate docs/data/dashboard.json (" + e.message + ")";
+    return;
+  }
+
+  const btc = data.btc_regime || {};
+  document.getElementById("meta-line").textContent =
+    `Last run: ${data.last_run_date || "—"} | Updated: ${data.updated_at_utc || "—"} | BTC: $${(btc.btc_price || 0).toLocaleString()} (z_ma: ${btc.btc_z_ma ?? "—"})`;
+
+  document.getElementById("regime-badge").innerHTML = btc.is_bull
+    ? `<span class="badge badge-bull">BTC BULL GATE: ON (Longs Active)</span>`
+    : `<span class="badge badge-bear">BTC BULL GATE: OFF (Goose in Cash)</span>`;
+
+  // KPI Strip
+  const kpiGrid = document.getElementById("kpi-grid");
+  let kpiHtml = "";
+  for (const [key, meta] of Object.entries(ARM_META)) {
+    const arm = data.arms[key];
+    kpiHtml += `
+      <div class="card">
+        <div class="kpi-label" style="color:${meta.color}">${meta.label}</div>
+        <div class="kpi-val">$${arm.equity.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+        <div class="kpi-sub">
+          Return: <span class="${clsPct(arm.return_pct)}">${fmtPct(arm.return_pct)}</span> |
+          vs BTC: <span class="${clsPct(arm.alpha_vs_btc_pct)}">${fmtPct(arm.alpha_vs_btc_pct)}</span><br/>
+          Exp: ${arm.exposure_pct}% | Max DD: ${arm.max_dd_pct}%
+        </div>
+      </div>`;
+  }
+  const j = data.gemini_juice_30d || {};
+  kpiHtml += `
+    <div class="card">
+      <div class="kpi-label">BTC-USD Benchmark</div>
+      <div class="kpi-val">$${(data.starting_cash * (1 + (data.btc_return_pct || 0)/100)).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})}</div>
+      <div class="kpi-sub">Return: <span class="${clsPct(data.btc_return_pct)}">${fmtPct(data.btc_return_pct)}</span></div>
+    </div>
+    <div class="card juice-card">
+      <div class="kpi-label">Gemini Juice (Last 30d)</div>
+      <div class="kpi-val juice-val">$${Number(j.cost_usd || 0).toFixed(2)}</div>
+      <div class="kpi-sub">${j.calls || 0} calls | ${j.searches || 0} searches | ${((j.tokens || 0)/1000).toFixed(1)}k tok<br/>Model: ${j.model || "—"}</div>
+    </div>`;
+  kpiGrid.innerHTML = kpiHtml;
+
+  // Equity Curve Chart
+  const hist = data.arms.goose.equity_history || [];
+  const labels = hist.map(h => h.date);
+  new Chart(document.getElementById("equityChart"), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "Crypto Goose 3.92", data: data.arms.goose.equity_history.map(h => h.equity), borderColor: "#3fb950", borderWidth: 2.5, tension: 0.15, pointRadius: 2 },
+        { label: "Goose + Gemini Hybrid", data: data.arms.hybrid.equity_history.map(h => h.equity), borderColor: "#58a6ff", borderWidth: 2.5, tension: 0.15, pointRadius: 2 },
+        { label: "Pure Gemini (LLM)", data: data.arms.pure_gemini.equity_history.map(h => h.equity), borderColor: "#bc8cff", borderWidth: 2.0, tension: 0.15, pointRadius: 2 },
+        { label: "BTC-USD ($10k B&H)", data: hist.map(h => h.btc_equity), borderColor: "#8b949e", borderDash: [5, 5], borderWidth: 1.8, tension: 0.15, pointRadius: 0 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { labels: { color: "#e6edf3" } } },
+      scales: {
+        x: { ticks: { color: "#8b949e" }, grid: { color: "rgba(48,54,61,0.5)" } },
+        y: { ticks: { color: "#8b949e", callback: v => "$" + v.toLocaleString() }, grid: { color: "rgba(48,54,61,0.5)" } }
+      }
+    }
+  });
+
+  // Live Holdings per Arm
+  const armsGrid = document.getElementById("arms-grid");
+  let armsHtml = "";
+  for (const [key, meta] of Object.entries(ARM_META)) {
+    const arm = data.arms[key];
+    let rows = "";
+    if (!arm.holdings || arm.holdings.length === 0) {
+      rows = `<div class="empty-msg">100% Cash ($${arm.cash.toLocaleString()})</div>`;
+    } else {
+      rows = `<table><thead><tr><th>Ticker</th><th>Wt</th><th>P&L</th><th>Risk</th></tr></thead><tbody>`;
+      for (const h of arm.holdings) {
+        const fCls = h.risk_flag && h.risk_flag !== "none" && h.risk_flag !== "—" ? "flag-warn" : "flag-none";
+        rows += `<tr>
+          <td><strong>${h.ticker}</strong><div style="font-size:0.72rem;color:var(--muted)">since ${h.entry_date}</div></td>
+          <td>${h.weight_pct}%</td>
+          <td class="${clsPct(h.pnl_pct)}">${fmtPct(h.pnl_pct)}</td>
+          <td class="${fCls}">${h.risk_flag}</td>
+        </tr>`;
+      }
+      rows += `</tbody></table>`;
+    }
+    armsHtml += `
+      <div class="card">
+        <div class="arm-header">
+          <strong style="color:${meta.color}">${meta.label}</strong>
+          <span class="meta">Cash: $${arm.cash.toLocaleString()}</span>
+        </div>
+        <div class="arm-notes">${arm.last_notes || "No notes."}</div>
+        ${rows}
+      </div>`;
+  }
+  armsGrid.innerHTML = armsHtml;
+
+  // Recent Trades
+  const tBody = document.getElementById("trades-body");
+  if (!data.recent_trades || data.recent_trades.length === 0) {
+    tBody.innerHTML = `<tr><td colspan="8" class="empty-msg">No paper trades executed yet.</td></tr>`;
+  } else {
+    tBody.innerHTML = data.recent_trades.map(tr => `
+      <tr>
+        <td>${tr.date}</td>
+        <td>${ARM_META[tr.arm]?.label || tr.arm}</td>
+        <td class="${tr.side === "BUY" ? "side-buy" : "side-sell"}">${tr.side}</td>
+        <td><strong>${tr.ticker}</strong></td>
+        <td>$${Number(tr.price).toLocaleString()}</td>
+        <td>$${Number(tr.notional).toLocaleString()}</td>
+        <td>$${Number(tr.fee).toFixed(2)}</td>
+        <td style="color:var(--muted)">${tr.reason}</td>
+      </tr>`).join("");
+  }
+
+  // LLM Usage Log
+  const lBody = document.getElementById("llm-body");
+  if (!data.llm_usage_recent || data.llm_usage_recent.length === 0) {
+    lBody.innerHTML = `<tr><td colspan="7" class="empty-msg">No Gemini runs logged yet.</td></tr>`;
+  } else {
+    lBody.innerHTML = data.llm_usage_recent.map(r => `
+      <tr>
+        <td>${r.date}</td>
+        <td>${r.model}</td>
+        <td>${r.calls}</td>
+        <td>${r.search_queries}</td>
+        <td>${(r.tokens_in||0).toLocaleString()} / ${(r.tokens_out||0).toLocaleString()}</td>
+        <td class="juice-val">$${Number(r.cost_usd || 0).toFixed(4)}</td>
+        <td>${r.status}</td>
+      </tr>`).join("");
+  }
+}
+init();
+</script>
+</body>
+</html>
