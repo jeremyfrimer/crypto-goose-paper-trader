@@ -1,0 +1,92 @@
+{
+  "updated_at_utc": "2026-12-28 23:32 UTC",
+  "last_run_date": "2026-12-27",
+  "starting_cash": 10000.0,
+  "btc_regime": {
+    "date": "2026-12-27",
+    "btc_price": 49236.99,
+    "btc_z_ma": -1.808,
+    "is_bull": false,
+    "failed_downloads": 0
+  },
+  "btc_return_pct": 0.0,
+  "gemini_juice_30d": {
+    "cost_usd": 0.0,
+    "calls": 0,
+    "tokens": 0,
+    "searches": 0,
+    "model": "gemini-2.5-flash"
+  },
+  "arms": {
+    "goose": {
+      "equity": 10000.0,
+      "cash": 10000.0,
+      "return_pct": 0.0,
+      "alpha_vs_btc_pct": 0.0,
+      "max_dd_pct": 0.0,
+      "exposure_pct": 0.0,
+      "last_notes": "BTC Bull Gate OFF (z_ma=-1.808 < 0). Holding 100% cash.",
+      "holdings": [],
+      "equity_history": [
+        {
+          "date": "2026-12-27",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 10000.0
+        }
+      ]
+    },
+    "hybrid": {
+      "equity": 10000.0,
+      "cash": 10000.0,
+      "return_pct": 0.0,
+      "alpha_vs_btc_pct": 0.0,
+      "max_dd_pct": 0.0,
+      "exposure_pct": 0.0,
+      "last_notes": "No Goose holds active (BTC gate or 0 signals); Hybrid in 100% cash.",
+      "holdings": [],
+      "equity_history": [
+        {
+          "date": "2026-12-27",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 10000.0
+        }
+      ]
+    },
+    "pure_gemini": {
+      "equity": 10000.0,
+      "cash": 10000.0,
+      "return_pct": 0.0,
+      "alpha_vs_btc_pct": 0.0,
+      "max_dd_pct": 0.0,
+      "exposure_pct": 0.0,
+      "last_notes": "No candidates evaluated.",
+      "holdings": [],
+      "equity_history": [
+        {
+          "date": "2026-12-27",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 10000.0
+        }
+      ]
+    }
+  },
+  "recent_trades": [],
+  "llm_usage_recent": [
+    {
+      "date": "2026-12-27",
+      "model": "gemini-2.5-flash",
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "search_queries": 0,
+      "calls": 0,
+      "cost_usd": 0.0,
+      "status": "partial"
+    }
+  ]
+}
