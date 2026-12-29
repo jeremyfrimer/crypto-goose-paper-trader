@@ -1,8 +1,6 @@
 name: Daily Crypto Goose Paper Trader
 
 on:
-  schedule:
-    - cron: '15 0 * * *'   # Runs daily at 00:15 UTC (right after 00:00 UTC candle close)
   workflow_dispatch:        # Allows manual trigger from GitHub Actions tab
 
 permissions:
