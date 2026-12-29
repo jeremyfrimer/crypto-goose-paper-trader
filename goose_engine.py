@@ -26,6 +26,7 @@ MAX_RATE = 999.0
 MIN_Z = 10.0
 MAX_Z = 999.0
 BTC_MIN_Z_MA = 0.0
+BTC_GATE_MA = 150
 HISTORY_START_YEAR = 2015
 
 # Data Cleaning Constants
@@ -296,16 +297,26 @@ def fetch_and_prepare_universe(tickers_csv_path: str = "tickers.csv"):
         lambda x: np.where(x.rolling(FORECAST_DAYS, min_periods=1).sum() > 0, 1, 0)
     )
 
-    # BTC Macro Bull Gate
-    btc_latest = var_df[(var_df["ticker"] == BENCHMARK_TICKER) & (var_df["date"] == latest_dt)]
+    # BTC Macro Bull Gate (decoupled 150d MA; coin-level MA_WINDOW stays 80d)
+    btc_rows = (
+        var_df[var_df["ticker"] == BENCHMARK_TICKER][["date", "adj_close"]]
+        .drop_duplicates("date")
+        .sort_values("date")
+        .copy()
+    )
+    btc_rows["btc_ma"] = btc_rows["adj_close"].rolling(window=BTC_GATE_MA).mean()
+    btc_rows["btc_resid"] = btc_rows["adj_close"] - btc_rows["btc_ma"]
+    btc_rows["btc_std"] = btc_rows["btc_resid"].rolling(window=days_window).std()
+    btc_rows["btc_z_ma"] = btc_rows["btc_resid"] / btc_rows["btc_std"].replace(0, np.nan)
+
+    btc_latest = btc_rows[btc_rows["date"] == latest_dt]
     if btc_latest.empty:
-        btc_latest = var_df[var_df["ticker"] == BENCHMARK_TICKER].tail(1)
+        btc_latest = btc_rows.tail(1)
     btc_price = float(btc_latest["adj_close"].iloc[0])
-    btc_z_ma = float(btc_latest["z_ma"].iloc[0]) if pd.notna(btc_latest["z_ma"].iloc[0]) else 0.0
+    btc_z_ma = float(btc_latest["btc_z_ma"].iloc[0]) if pd.notna(btc_latest["btc_z_ma"].iloc[0]) else 0.0
     is_btc_bull = bool(btc_z_ma >= BTC_MIN_Z_MA)
 
-    btc_rows = var_df[var_df["ticker"] == BENCHMARK_TICKER][["date", "z_ma"]].drop_duplicates("date")
-    btc_bull_map = btc_rows.set_index("date")["z_ma"] >= BTC_MIN_Z_MA
+    btc_bull_map = btc_rows.set_index("date")["btc_z_ma"] >= BTC_MIN_Z_MA
     var_df["hold_signal"] = np.where(var_df["date"].map(btc_bull_map).fillna(False), var_df["hold_signal"], 0)
 
     # Train LinearGAM (7-year rolling window, strict 14-day embargo)
