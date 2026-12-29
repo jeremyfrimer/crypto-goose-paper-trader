@@ -119,6 +119,62 @@
       background: var(--green);
       display: inline-block;
     }
+    .tip-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: help;
+    }
+    .tip-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      flex-shrink: 0;
+    }
+    .tip-wrap:hover .tip-icon {
+      color: var(--text);
+      border-color: var(--purple);
+    }
+    .tip-box {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: calc(100% + 8px);
+      z-index: 50;
+      width: 310px;
+      max-width: 82vw;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #1c2128;
+      border: 1px solid #444c56;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 400;
+      line-height: 1.45;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      pointer-events: none;
+      white-space: normal;
+    }
+    .tip-box strong { color: #ffffff; }
+    .tip-box .tip-meta {
+      font-size: 0.72rem;
+      color: var(--purple);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .tip-wrap:hover .tip-box,
+    .tip-wrap:focus-within .tip-box {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -172,8 +228,21 @@
 const ARM_META = {
   goose:       { label: "Crypto Goose 3.92", color: "#3fb950" },
   hybrid:      { label: "Goose + Gemini Hybrid", color: "#58a6ff" },
-  pure_gemini: { label: "Pure Gemini (LLM)", color: "#bc8cff" }
+  pure_gemini: {
+    label: "Pure Gemini (LLM)",
+    color: "#bc8cff",
+    strategy:
+      "<strong>Goose-blind LLM portfolio (0&ndash;4 coins):</strong><br/>" +
+      "&bull; <strong>Pool:</strong> Current holdings + top 8 coins by 30d return among the 25 most liquid crypto assets.<br/>" +
+      "&bull; <strong>Research:</strong> Runs Gemini + Google Search on 14&ndash;30d news, upgrades, unlocks, hacks, and regulation alongside a price/volatility fact sheet.<br/>" +
+      "&bull; <strong>Sizing:</strong> Equal-weight up to 4 coins (25% each) to beat BTC over 14d; holds cash in bearish regimes or when no edge exists.<br/>" +
+      "&bull; <strong>Anti-churn:</strong> Keeps incumbents unless a severe risk flag appears or a challenger beats its 14d beat-BTC probability by &ge; +6% with equal/higher confidence."
+  }
 };
+
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 
 function fmtPct(v) {
   if (v === null || v === undefined || isNaN(v)) return "—";
@@ -371,8 +440,18 @@ function renderDashboard(data) {
       rows = `<table><thead><tr><th>Ticker</th><th>Wt</th><th>P&L</th><th>Risk</th></tr></thead><tbody>`;
       for (const h of arm.holdings) {
         const fCls = h.risk_flag && h.risk_flag !== "none" && h.risk_flag !== "—" ? "flag-warn" : "flag-none";
+        const hasRationale = Boolean(h.rationale) || key === "pure_gemini";
+        const probStr = (h.prob_beat_btc_14d !== null && h.prob_beat_btc_14d !== undefined)
+          ? `14d P(beat BTC): ${(Number(h.prob_beat_btc_14d) * 100).toFixed(0)}%`
+          : "14d P(beat BTC): &mdash;";
+        const rationaleTxt = h.rationale
+          ? escHtml(h.rationale)
+          : "No per-coin rationale saved for this holding yet.";
+        const tickerHtml = hasRationale
+          ? `<span class="tip-wrap" tabindex="0"><strong>${escHtml(h.ticker)}</strong><span class="tip-icon">?</span><span class="tip-box"><div class="tip-meta">${escHtml(h.ticker)} &middot; ${probStr}</div>${rationaleTxt}</span></span>`
+          : `<strong>${escHtml(h.ticker)}</strong>`;
         rows += `<tr>
-          <td><strong>${h.ticker}</strong><div style="font-size:0.72rem;color:var(--muted)">since ${h.entry_date}</div></td>
+          <td>${tickerHtml}<div style="font-size:0.72rem;color:var(--muted)">since ${h.entry_date}</div></td>
           <td>${h.weight_pct}%</td>
           <td class="${clsPct(h.pnl_pct)}">${fmtPct(h.pnl_pct)}</td>
           <td class="${fCls}">${h.risk_flag}</td>
@@ -380,10 +459,13 @@ function renderDashboard(data) {
       }
       rows += `</tbody></table>`;
     }
+    const titleHtml = meta.strategy
+      ? `<span class="tip-wrap" tabindex="0"><strong style="color:${meta.color}">${meta.label}</strong><span class="tip-icon">?</span><span class="tip-box">${meta.strategy}</span></span>`
+      : `<strong style="color:${meta.color}">${meta.label}</strong>`;
     armsHtml += `
       <div class="card">
         <div class="arm-header">
-          <strong style="color:${meta.color}">${meta.label}</strong>
+          ${titleHtml}
           <span class="meta">Cash: $${arm.cash.toLocaleString()}</span>
         </div>
         <div class="arm-notes">${arm.last_notes || "No notes."}</div>
