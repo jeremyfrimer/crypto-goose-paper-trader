@@ -3,7 +3,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 STARTING_CASH = 10000.0
-COST_BPS_PER_SIDE = 20.0
+COST_BPS_PER_SIDE = 35.0
 DEADBAND_PCT = 3.0
 ARM_KEYS = ("goose", "hybrid", "pure_gemini")
 

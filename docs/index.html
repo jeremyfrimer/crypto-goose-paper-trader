@@ -99,6 +99,26 @@
     .side-buy { color: var(--green); font-weight: 600; }
     .side-sell { color: var(--red); font-weight: 600; }
     .empty-msg { color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 10px 0; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(88,166,255,0.12);
+      color: var(--blue);
+      border: 1px solid rgba(88,166,255,0.4);
+      cursor: pointer;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -107,7 +127,12 @@
       <h1>Crypto Goose — Automated Paper Trader</h1>
       <div class="meta" id="meta-line">Loading dashboard data...</div>
     </div>
-    <div id="regime-badge"></div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <button id="live-btn" class="live-pill" onclick="refreshLivePrices()" title="Fetch live spot prices from Coinbase">
+        <span class="live-dot"></span><span id="live-status">Live prices: loading...</span>
+      </button>
+      <div id="regime-badge"></div>
+    </div>
   </header>
 
   <div class="kpi-grid" id="kpi-grid"></div>
@@ -157,6 +182,96 @@ function fmtPct(v) {
 }
 function clsPct(v) { return v >= 0 ? "pos" : "neg"; }
 
+let GLOBAL_DATA = null;
+let EQUITY_CHART = null;
+
+function toCoinbasePair(yfTicker) {
+  // Strip Yahoo Finance numeric suffixes like TAO22974-USD -> TAO-USD, COMP5692-USD -> COMP-USD
+  const base = yfTicker.replace(/-USD$/i, "").replace(/\d+$/, "");
+  return `${base}-USD`;
+}
+
+async function fetchCoinbaseSpot(yfTicker) {
+  try {
+    const pair = toCoinbasePair(yfTicker);
+    const res = await fetch(`https://api.coinbase.com/v2/prices/${pair}/spot`);
+    if (!res.ok) return null;
+    const j = await res.json();
+    const px = parseFloat(j?.data?.amount);
+    return Number.isFinite(px) && px > 0 ? px : null;
+  } catch {
+    return null;
+  }
+}
+
+async function refreshLivePrices() {
+  if (!GLOBAL_DATA) return;
+  const statusEl = document.getElementById("live-status");
+  if (statusEl) statusEl.textContent = "Live prices: refreshing...";
+
+  const tickers = new Set(["BTC-USD"]);
+  for (const key of Object.keys(ARM_META)) {
+    for (const h of (GLOBAL_DATA.arms[key]?.holdings || [])) {
+      tickers.add(h.ticker);
+    }
+  }
+
+  const liveMap = {};
+  await Promise.all(
+    Array.from(tickers).map(async (t) => {
+      const px = await fetchCoinbaseSpot(t);
+      if (px !== null) liveMap[t] = px;
+    })
+  );
+
+  // Clone data and mark-to-market using live prices
+  const view = JSON.parse(JSON.stringify(GLOBAL_DATA));
+  const btcStart = view.starting_cash > 0 && view.btc_regime?.btc_price
+    ? view.btc_regime.btc_price / (1 + (view.btc_return_pct || 0) / 100)
+    : null;
+
+  if (liveMap["BTC-USD"] && btcStart) {
+    view.btc_regime.btc_price = liveMap["BTC-USD"];
+    view.btc_return_pct = Number((((liveMap["BTC-USD"] / btcStart) - 1) * 100).toFixed(2));
+  }
+
+  for (const key of Object.keys(ARM_META)) {
+    const arm = view.arms[key];
+    if (!arm || !arm.holdings || arm.holdings.length === 0) {
+      if (arm) arm.alpha_vs_btc_pct = Number((arm.return_pct - view.btc_return_pct).toFixed(2));
+      continue;
+    }
+    let invested = 0;
+    for (const h of arm.holdings) {
+      const oldPx = Number(h.current_price || h.entry_price);
+      const livePx = liveMap[h.ticker] || oldPx;
+      // Back out qty from daily snapshot weight & equity
+      const oldVal = (Number(h.weight_pct) / 100) * Number(GLOBAL_DATA.arms[key].equity);
+      const qty = oldPx > 0 ? oldVal / oldPx : 0;
+      const newVal = qty * livePx;
+      invested += newVal;
+      h.current_price = livePx;
+      h.pnl_pct = Number((((livePx / Number(h.entry_price)) - 1) * 100).toFixed(2));
+      h._live_val = newVal;
+    }
+    const newEq = Number(arm.cash) + invested;
+    arm.equity = Number(newEq.toFixed(2));
+    arm.return_pct = Number((((newEq / view.starting_cash) - 1) * 100).toFixed(2));
+    arm.alpha_vs_btc_pct = Number((arm.return_pct - view.btc_return_pct).toFixed(2));
+    arm.exposure_pct = newEq > 0 ? Number(((invested / newEq) * 100).toFixed(1)) : 0;
+    for (const h of arm.holdings) {
+      h.weight_pct = newEq > 0 ? Number(((h._live_val / newEq) * 100).toFixed(1)) : 0;
+    }
+  }
+
+  renderDashboard(view);
+  const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const gotCount = Object.keys(liveMap).length;
+  if (statusEl) {
+    statusEl.textContent = gotCount > 0 ? `Live (${nowStr})` : "Daily close only";
+  }
+}
+
 async function init() {
   let data;
   try {
@@ -169,6 +284,12 @@ async function init() {
     return;
   }
 
+  GLOBAL_DATA = data;
+  renderDashboard(data);
+  refreshLivePrices();
+}
+
+function renderDashboard(data) {
   const btc = data.btc_regime || {};
   document.getElementById("meta-line").textContent =
     `Last run: ${data.last_run_date || "—"} | Updated: ${data.updated_at_utc || "—"} | BTC: $${(btc.btc_price || 0).toLocaleString()} (z_ma: ${btc.btc_z_ma ?? "—"})`;
@@ -214,7 +335,8 @@ async function init() {
   // Equity Curve Chart
   const hist = data.arms.goose.equity_history || [];
   const labels = hist.map(h => h.date);
-  new Chart(document.getElementById("equityChart"), {
+  if (EQUITY_CHART) { EQUITY_CHART.destroy(); }
+  EQUITY_CHART = new Chart(document.getElementById("equityChart"), {
     type: "line",
     data: {
       labels,
