@@ -12,10 +12,17 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 10000.0
+        },
+        {
+          "date": "2026-12-28",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 9944.77
         }
       ],
       "trades": [],
-      "last_notes": "BTC Bull Gate OFF (z_ma=-1.808 < 0). Holding 100% cash."
+      "last_notes": "BTC Bull Gate OFF (z_ma=-1.827 < 0). Holding 100% cash."
     },
     "hybrid": {
       "cash": 10000.0,
@@ -27,6 +34,13 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 10000.0
+        },
+        {
+          "date": "2026-12-28",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 9944.77
         }
       ],
       "trades": [],
@@ -53,6 +67,13 @@
           "cash": 4990.0,
           "exposure_pct": 50.1,
           "btc_equity": 10000.0
+        },
+        {
+          "date": "2026-12-28",
+          "equity": 9991.83,
+          "cash": 4990.0,
+          "exposure_pct": 50.1,
+          "btc_equity": 9944.77
         }
       ],
       "trades": [
@@ -77,7 +98,7 @@
           "reason": "New entry"
         }
       ],
-      "last_notes": "BTC macro regime remains decidedly bearish (z_ma -1.81), warranting caution. We select ZEC-USD and TAO22974-USD as they show strong short-term relative momentum and positive fundamental catalysts (ETF inflows and runtime upgrades) with probabilities to beat BTC above 0.55."
+      "last_notes": "BTC macro regime is bearish with price trading well below its 80-day moving average. Retaining incumbent holdings ZEC and TAO as no challengers meet the anti-churn threshold to replace them."
     }
   },
   "llm_usage_log": [
@@ -90,40 +111,26 @@
       "calls": 9,
       "cost_usd": 0.115769,
       "status": "success"
+    },
+    {
+      "date": "2026-12-28",
+      "model": "gemini-3.5-flash-lite",
+      "tokens_in": 4410,
+      "tokens_out": 920,
+      "search_queries": 8,
+      "calls": 9,
+      "cost_usd": 0.115623,
+      "status": "success"
     }
   ],
   "latest_assessments": {
     "ZEC-USD": {
       "ticker": "ZEC-USD",
-      "prob_beat_btc_14d": 0.58,
+      "prob_beat_btc_14d": 0.55,
       "fundamental_score": 4,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Zcash has benefited from strong institutional spot ETF inflows and positive mention in Anthropic's cryptography notes, driving a recent holiday rally and robust 7-day performance."
-    },
-    "OKB-USD": {
-      "ticker": "OKB-USD",
-      "prob_beat_btc_14d": 0.52,
-      "fundamental_score": 3,
-      "confidence": 4,
-      "risk_flag": "none",
-      "rationale": "OKB has stabilized around $84 following broader macroeconomic volatility and exchange ecosystem updates, showing typical mid-range consolidation relative to Bitcoin without acute near-term structural risks."
-    },
-    "AAVE-USD": {
-      "ticker": "AAVE-USD",
-      "prob_beat_btc_14d": 0.52,
-      "fundamental_score": 4,
-      "confidence": 4,
-      "risk_flag": "none",
-      "rationale": "Aave recently approved a treasury contribution to clear historical bad debt from the Kelp DAO exploit while posting record protocol revenue driven by high liquidation activity, supporting a neutral-to-positive outlook relative to Bitcoin."
-    },
-    "XMR-USD": {
-      "ticker": "XMR-USD",
-      "prob_beat_btc_14d": 0.42,
-      "fundamental_score": 2,
-      "confidence": 4,
-      "risk_flag": "delisting_risk",
-      "rationale": "Monero is facing ongoing exchange restrictions and withdrawal deadlines (such as KuCoin closing XMR withdrawals by December 31, 2026), capping liquidity despite a short-term price bounce."
+      "rationale": "ZEC experienced a strong 34% weekly surge driven by positive catalysts including institutional inflows via Grayscale's Zcash ETF and post-quantum cryptographic research notes."
     },
     "TAO22974-USD": {
       "ticker": "TAO22974-USD",
@@ -131,23 +138,23 @@
       "fundamental_score": 4,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Bittensor benefits from positive fundamental momentum following its V508 runtime upgrade in mid-December 2026, which introduced a daily supply burn of roughly 1,000 TAO, alongside the implementation of post-quantum network security."
+      "rationale": "Bittensor (TAO) recently implemented a V508 runtime upgrade featuring a daily token burn that reduces net issuance by 28%, alongside positive AI narrative momentum and post-quantum key upgrades."
     },
-    "BSV-USD": {
-      "ticker": "BSV-USD",
-      "prob_beat_btc_14d": 0.45,
-      "fundamental_score": 2,
-      "confidence": 4,
-      "risk_flag": "delisting_risk",
-      "rationale": "Bitcoin SV continues to experience weak relative volume, depressed moving averages, and persistent liquidity and delisting concerns across major exchanges despite minor developer updates."
-    },
-    "ETH-USD": {
-      "ticker": "ETH-USD",
-      "prob_beat_btc_14d": 0.48,
+    "OKB-USD": {
+      "ticker": "OKB-USD",
+      "prob_beat_btc_14d": 0.52,
       "fundamental_score": 3,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Ethereum exhibits standard macro correlation with Bitcoin and faces slight downward pressure from broader risk-off sentiment and declining institutional accumulation momentum, though high staking absorption limits severe underperformance risks."
+      "rationale": "OKB has shown relative strength with a 11.1% 7-day return supported by a spike in X Layer network transactions, though medium-term momentum remains neutral relative to Bitcoin."
+    },
+    "AAVE-USD": {
+      "ticker": "AAVE-USD",
+      "prob_beat_btc_14d": 0.52,
+      "fundamental_score": 3,
+      "confidence": 4,
+      "risk_flag": "other",
+      "rationale": "Aave DAO recently approved a treasury funding plan up to 39,639 ETH to cover bad debt from an earlier exploit, alongside risk proposals to unwind leveraged positions, neutralizing strong fundamental tailwinds despite solid fee generation."
     },
     "UNI7083-USD": {
       "ticker": "UNI7083-USD",
@@ -155,15 +162,39 @@
       "fundamental_score": 3,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Uniswap closed out 2026 with strong structural network activity, surpassing $690 billion in annual volume and expanding fee-switch mechanisms across additional chains, though short-term price action remains range-bound near moving averages."
+      "rationale": "Uniswap continues to scale trading volume and expand fee-switch network integrations, but short-term price momentum faces overhead resistance and neutral technical trends relative to Bitcoin."
+    },
+    "BSV-USD": {
+      "ticker": "BSV-USD",
+      "prob_beat_btc_14d": 0.45,
+      "fundamental_score": 2,
+      "confidence": 3,
+      "risk_flag": "delisting_risk",
+      "rationale": "Bitcoin SV continues to face depressed network activity, subdued relative volume, and structural exchange access hurdles compared to major layer-1 assets."
+    },
+    "ETH-USD": {
+      "ticker": "ETH-USD",
+      "prob_beat_btc_14d": 0.45,
+      "fundamental_score": 3,
+      "confidence": 4,
+      "risk_flag": "none",
+      "rationale": "Ethereum is facing short-term macro and geopolitical headwinds alongside a softer ETH/BTC ratio trend, though institutional accumulation continues and upcoming roadmap developments provide steady fundamental backing."
+    },
+    "MKR-USD": {
+      "ticker": "MKR-USD",
+      "prob_beat_btc_14d": 0.45,
+      "fundamental_score": 3,
+      "confidence": 4,
+      "risk_flag": "delisting_risk",
+      "rationale": "Maker has largely transitioned to the Sky Protocol with ongoing migration of legacy MKR to SKY, leading to exchange delistings and reduced standalone trading activity."
     }
   },
   "latest_btc_regime": {
-    "date": "2026-12-27",
-    "btc_price": 49236.99,
-    "btc_z_ma": -1.808,
+    "date": "2026-12-28",
+    "btc_price": 48965.03,
+    "btc_z_ma": -1.827,
     "is_bull": false,
     "failed_downloads": 0
   },
-  "last_run_date": "2026-12-27"
+  "last_run_date": "2026-12-28"
 }

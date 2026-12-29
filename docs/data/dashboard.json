@@ -1,20 +1,21 @@
 {
-  "updated_at_utc": "2026-12-28 23:41 UTC",
-  "last_run_date": "2026-12-27",
+  "updated_at_utc": "2026-12-29 07:16 UTC",
+  "last_run_date": "2026-12-28",
   "starting_cash": 10000.0,
   "btc_regime": {
-    "date": "2026-12-27",
-    "btc_price": 49236.99,
-    "btc_z_ma": -1.808,
+    "date": "2026-12-28",
+    "btc_price": 48965.03,
+    "btc_z_ma": -1.827,
     "is_bull": false,
     "failed_downloads": 0
   },
-  "btc_return_pct": 0.0,
+  "btc_return_pct": -0.55,
+  "btc_cagr_pct": null,
   "gemini_juice_30d": {
-    "cost_usd": 0.1158,
-    "calls": 9,
-    "tokens": 5392,
-    "searches": 8,
+    "cost_usd": 0.2314,
+    "calls": 18,
+    "tokens": 10722,
+    "searches": 16,
     "model": "gemini-3.5-flash-lite"
   },
   "arms": {
@@ -22,10 +23,11 @@
       "equity": 10000.0,
       "cash": 10000.0,
       "return_pct": 0.0,
-      "alpha_vs_btc_pct": 0.0,
+      "cagr_pct": null,
+      "alpha_vs_btc_pct": 0.55,
       "max_dd_pct": 0.0,
       "exposure_pct": 0.0,
-      "last_notes": "BTC Bull Gate OFF (z_ma=-1.808 < 0). Holding 100% cash.",
+      "last_notes": "BTC Bull Gate OFF (z_ma=-1.827 < 0). Holding 100% cash.",
       "holdings": [],
       "equity_history": [
         {
@@ -34,6 +36,13 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 10000.0
+        },
+        {
+          "date": "2026-12-28",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 9944.77
         }
       ]
     },
@@ -41,7 +50,8 @@
       "equity": 10000.0,
       "cash": 10000.0,
       "return_pct": 0.0,
-      "alpha_vs_btc_pct": 0.0,
+      "cagr_pct": null,
+      "alpha_vs_btc_pct": 0.55,
       "max_dd_pct": 0.0,
       "exposure_pct": 0.0,
       "last_notes": "No Goose holds active (BTC gate or 0 signals); Hybrid in 100% cash.",
@@ -53,39 +63,47 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 10000.0
+        },
+        {
+          "date": "2026-12-28",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 9944.77
         }
       ]
     },
     "pure_gemini": {
-      "equity": 9990.0,
+      "equity": 9991.83,
       "cash": 4990.0,
-      "return_pct": -0.1,
-      "alpha_vs_btc_pct": -0.1,
+      "return_pct": -0.08,
+      "cagr_pct": null,
+      "alpha_vs_btc_pct": 0.47,
       "max_dd_pct": -0.1,
       "exposure_pct": 50.1,
-      "last_notes": "BTC macro regime remains decidedly bearish (z_ma -1.81), warranting caution. We select ZEC-USD and TAO22974-USD as they show strong short-term relative momentum and positive fundamental catalysts (ETF inflows and runtime upgrades) with probabilities to beat BTC above 0.55.",
+      "last_notes": "BTC macro regime is bearish with price trading well below its 80-day moving average. Retaining incumbent holdings ZEC and TAO as no challengers meet the anti-churn threshold to replace them.",
       "holdings": [
         {
           "ticker": "ZEC-USD",
-          "weight_pct": 25.0,
+          "weight_pct": 25.7,
           "entry_price": 795.067078,
-          "current_price": 795.067078,
+          "current_price": 815.458618,
           "entry_date": "2026-12-27",
-          "pnl_pct": 0.0,
+          "pnl_pct": 2.56,
           "risk_flag": "none",
-          "prob_beat_btc_14d": 0.58,
-          "rationale": "Zcash has benefited from strong institutional spot ETF inflows and positive mention in Anthropic's cryptography notes, driving a recent holiday rally and robust 7-day performance."
+          "prob_beat_btc_14d": 0.55,
+          "rationale": "ZEC experienced a strong 34% weekly surge driven by positive catalysts including institutional inflows via Grayscale's Zcash ETF and post-quantum cryptographic research notes."
         },
         {
           "ticker": "TAO22974-USD",
-          "weight_pct": 25.0,
+          "weight_pct": 24.4,
           "entry_price": 181.690613,
-          "current_price": 181.690613,
+          "current_price": 177.163498,
           "entry_date": "2026-12-27",
-          "pnl_pct": 0.0,
+          "pnl_pct": -2.49,
           "risk_flag": "none",
           "prob_beat_btc_14d": 0.58,
-          "rationale": "Bittensor benefits from positive fundamental momentum following its V508 runtime upgrade in mid-December 2026, which introduced a daily supply burn of roughly 1,000 TAO, alongside the implementation of post-quantum network security."
+          "rationale": "Bittensor (TAO) recently implemented a V508 runtime upgrade featuring a daily token burn that reduces net issuance by 28%, alongside positive AI narrative momentum and post-quantum key upgrades."
         }
       ],
       "equity_history": [
@@ -95,6 +113,13 @@
           "cash": 4990.0,
           "exposure_pct": 50.1,
           "btc_equity": 10000.0
+        },
+        {
+          "date": "2026-12-28",
+          "equity": 9991.83,
+          "cash": 4990.0,
+          "exposure_pct": 50.1,
+          "btc_equity": 9944.77
         }
       ]
     }
@@ -124,6 +149,16 @@
     }
   ],
   "llm_usage_recent": [
+    {
+      "date": "2026-12-28",
+      "model": "gemini-3.5-flash-lite",
+      "tokens_in": 4410,
+      "tokens_out": 920,
+      "search_queries": 8,
+      "calls": 9,
+      "cost_usd": 0.115623,
+      "status": "success"
+    },
     {
       "date": "2026-12-27",
       "model": "gemini-3.5-flash-lite",
