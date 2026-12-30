@@ -1,21 +1,21 @@
 {
-  "updated_at_utc": "2026-12-30 01:47 UTC",
-  "last_run_date": "2026-12-28",
+  "updated_at_utc": "2026-12-30 11:53 UTC",
+  "last_run_date": "2026-12-29",
   "starting_cash": 10000.0,
   "btc_regime": {
-    "date": "2026-12-28",
-    "btc_price": 48965.03,
-    "btc_z_ma": -1.827,
+    "date": "2026-12-29",
+    "btc_price": 48033.08,
+    "btc_z_ma": -1.938,
     "is_bull": false,
     "failed_downloads": 0
   },
-  "btc_return_pct": -0.55,
+  "btc_return_pct": -2.45,
   "btc_cagr_pct": null,
   "gemini_juice_30d": {
-    "cost_usd": 0.2314,
-    "calls": 18,
-    "tokens": 10722,
-    "searches": 16,
+    "cost_usd": 0.3471,
+    "calls": 27,
+    "tokens": 16113,
+    "searches": 24,
     "model": "gemini-3.5-flash-lite"
   },
   "arms": {
@@ -24,10 +24,10 @@
       "cash": 10000.0,
       "return_pct": 0.0,
       "cagr_pct": null,
-      "alpha_vs_btc_pct": 0.55,
+      "alpha_vs_btc_pct": 2.45,
       "max_dd_pct": 0.0,
       "exposure_pct": 0.0,
-      "last_notes": "BTC Bull Gate OFF (z_ma=-1.827 < 0). Holding 100% cash.",
+      "last_notes": "BTC Bull Gate OFF (z_ma=-1.938 < 0). Holding 100% cash.",
       "holdings": [],
       "equity_history": [
         {
@@ -43,6 +43,13 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 9944.77
+        },
+        {
+          "date": "2026-12-29",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 9755.49
         }
       ]
     },
@@ -51,7 +58,7 @@
       "cash": 10000.0,
       "return_pct": 0.0,
       "cagr_pct": null,
-      "alpha_vs_btc_pct": 0.55,
+      "alpha_vs_btc_pct": 2.45,
       "max_dd_pct": 0.0,
       "exposure_pct": 0.0,
       "last_notes": "No Goose holds active (BTC gate or 0 signals); Hybrid in 100% cash.",
@@ -70,40 +77,47 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 9944.77
+        },
+        {
+          "date": "2026-12-29",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 9755.49
         }
       ]
     },
     "pure_gemini": {
-      "equity": 9991.83,
-      "cash": 4990.0,
-      "return_pct": -0.08,
+      "equity": 10128.81,
+      "cash": 4875.3,
+      "return_pct": 1.29,
       "cagr_pct": null,
-      "alpha_vs_btc_pct": 0.47,
+      "alpha_vs_btc_pct": 3.74,
       "max_dd_pct": -0.1,
-      "exposure_pct": 50.1,
-      "last_notes": "BTC macro regime is bearish with price trading well below its 80-day moving average. Retaining incumbent holdings ZEC and TAO as no challengers meet the anti-churn threshold to replace them.",
+      "exposure_pct": 51.9,
+      "last_notes": "BTC remains in a bearish macro regime with negative momentum, while TAO22974 is dropped immediately due to a severe risk flag and security exploit. ZEC is retained on strong relative performance and ETF inflows, and OKB is added as a defensive challenger showing robust ecosystem growth and positive momentum.",
       "holdings": [
         {
           "ticker": "ZEC-USD",
-          "weight_pct": 25.7,
+          "weight_pct": 26.8,
           "entry_price": 795.067078,
-          "current_price": 815.458618,
+          "current_price": 864.744141,
           "entry_date": "2026-12-27",
-          "pnl_pct": 2.56,
+          "pnl_pct": 8.76,
           "risk_flag": "none",
-          "prob_beat_btc_14d": 0.55,
-          "rationale": "ZEC experienced a strong 34% weekly surge driven by positive catalysts including institutional inflows via Grayscale's Zcash ETF and post-quantum cryptographic research notes."
+          "prob_beat_btc_14d": 0.72,
+          "rationale": "Zcash is outperforming significantly due to strong spot ETF inflows and intense positive momentum from post-quantum cryptography upgrade announcements (Hinoki/NU9 roadmap)."
         },
         {
-          "ticker": "TAO22974-USD",
-          "weight_pct": 24.4,
-          "entry_price": 181.690613,
-          "current_price": 177.163498,
-          "entry_date": "2026-12-27",
-          "pnl_pct": -2.49,
+          "ticker": "OKB-USD",
+          "weight_pct": 25.0,
+          "entry_price": 86.818542,
+          "current_price": 86.818542,
+          "entry_date": "2026-12-29",
+          "pnl_pct": 0.0,
           "risk_flag": "none",
           "prob_beat_btc_14d": 0.58,
-          "rationale": "Bittensor (TAO) recently implemented a V508 runtime upgrade featuring a daily token burn that reduces net issuance by 28%, alongside positive AI narrative momentum and post-quantum key upgrades."
+          "rationale": "OKB has shown positive momentum, supported by strong network activity on OKX's X Layer (which recently surpassed 10 million daily transactions) and robust compliance-driven European growth under MiCA."
         }
       ],
       "equity_history": [
@@ -120,11 +134,40 @@
           "cash": 4990.0,
           "exposure_pct": 50.1,
           "btc_equity": 9944.77
+        },
+        {
+          "date": "2026-12-29",
+          "equity": 10128.81,
+          "cash": 4875.3,
+          "exposure_pct": 51.9,
+          "btc_equity": 9755.49
         }
       ]
     }
   },
   "recent_trades": [
+    {
+      "arm": "pure_gemini",
+      "date": "2026-12-29",
+      "side": "SELL",
+      "ticker": "TAO22974-USD",
+      "qty": 13.759654,
+      "price": 177.120941,
+      "notional": 2437.12,
+      "fee": 8.53,
+      "reason": "Exit signal / rotated out"
+    },
+    {
+      "arm": "pure_gemini",
+      "date": "2026-12-29",
+      "side": "BUY",
+      "ticker": "OKB-USD",
+      "qty": 29.192165,
+      "price": 86.818542,
+      "notional": 2534.42,
+      "fee": 8.87,
+      "reason": "New entry"
+    },
     {
       "arm": "pure_gemini",
       "date": "2026-12-27",
@@ -149,6 +192,16 @@
     }
   ],
   "llm_usage_recent": [
+    {
+      "date": "2026-12-29",
+      "model": "gemini-3.5-flash-lite",
+      "tokens_in": 4431,
+      "tokens_out": 960,
+      "search_queries": 8,
+      "calls": 9,
+      "cost_usd": 0.115729,
+      "status": "success"
+    },
     {
       "date": "2026-12-28",
       "model": "gemini-3.5-flash-lite",
