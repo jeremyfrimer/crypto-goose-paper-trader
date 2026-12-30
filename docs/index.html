@@ -98,6 +98,9 @@
     .flag-warn { color: var(--red); font-weight: 600; }
     .side-buy { color: var(--green); font-weight: 600; }
     .side-sell { color: var(--red); font-weight: 600; }
+    .status-open { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: rgba(63,185,80,0.16); color: var(--green); border: 1px solid rgba(63,185,80,0.45); }
+    .status-done { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: rgba(139,148,158,0.14); color: var(--muted); border: 1px solid var(--border); }
+    .sub-date { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
     .empty-msg { color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 10px 0; }
     .live-pill {
       display: inline-flex;
@@ -184,7 +187,7 @@
       <div class="meta" id="meta-line">Loading dashboard data...</div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <button id="live-btn" class="live-pill" onclick="refreshLivePrices()" title="Fetch live spot prices from Coinbase">
+      <button id="live-btn" class="live-pill" onclick="refreshLivePrices()" title="Fetch live spot prices (Coinbase / OKX / Kraken / Binance)">
         <span class="live-dot"></span><span id="live-status">Live prices: loading...</span>
       </button>
       <div id="regime-badge"></div>
@@ -205,7 +208,7 @@
     <table>
       <thead>
         <tr>
-          <th>Date</th><th>Arm</th><th>Side</th><th>Ticker</th><th>Price</th><th>Notional</th><th>Fee</th><th>Reason</th>
+          <th>Date</th><th>Status</th><th>Arm</th><th>Ticker</th><th>Buy</th><th>Sell</th><th>Return</th><th>CAGR</th><th>Fee</th><th>Reason</th>
         </tr>
       </thead>
       <tbody id="trades-body"></tbody>
@@ -261,16 +264,48 @@ function toCoinbasePair(yfTicker) {
 }
 
 async function fetchCoinbaseSpot(yfTicker) {
+  const pair = toCoinbasePair(yfTicker);
+  const base = pair.replace(/-USD$/i, "").toUpperCase();
+
+  // 1. Coinbase
   try {
-    const pair = toCoinbasePair(yfTicker);
     const res = await fetch(`https://api.coinbase.com/v2/prices/${pair}/spot`);
-    if (!res.ok) return null;
-    const j = await res.json();
-    const px = parseFloat(j?.data?.amount);
-    return Number.isFinite(px) && px > 0 ? px : null;
-  } catch {
-    return null;
-  }
+    if (res.ok) {
+      const px = parseFloat((await res.json())?.data?.amount);
+      if (Number.isFinite(px) && px > 0) return px;
+    }
+  } catch {}
+
+  // 2. OKX (covers OKB and broad altcoins)
+  try {
+    const res = await fetch(`https://www.okx.com/api/v5/market/ticker?instId=${base}-USDT`);
+    if (res.ok) {
+      const px = parseFloat((await res.json())?.data?.[0]?.last);
+      if (Number.isFinite(px) && px > 0) return px;
+    }
+  } catch {}
+
+  // 3. Kraken
+  try {
+    const res = await fetch(`https://api.kraken.com/0/public/Ticker?pair=${base}USD`);
+    if (res.ok) {
+      const result = (await res.json())?.result || {};
+      const firstKey = Object.keys(result)[0];
+      const px = parseFloat(result[firstKey]?.c?.[0]);
+      if (Number.isFinite(px) && px > 0) return px;
+    }
+  } catch {}
+
+  // 4. Binance
+  try {
+    const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${base}USDT`);
+    if (res.ok) {
+      const px = parseFloat((await res.json())?.price);
+      if (Number.isFinite(px) && px > 0) return px;
+    }
+  } catch {}
+
+  return null;
 }
 
 async function refreshLivePrices() {
@@ -474,21 +509,119 @@ function renderDashboard(data) {
   }
   armsGrid.innerHTML = armsHtml;
 
-  // Recent Trades
+  // Recent Trades (Open & Completed with Buy, Sell/Current, Return, CAGR)
+  function fmtPx(px) {
+    if (px === null || px === undefined || isNaN(px)) return "—";
+    const n = Number(px);
+    return "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: n < 1 ? 6 : 3 });
+  }
+  function calcTradeCagr(entryPx, exitPx, buyDateStr, sellDateStr) {
+    if (!entryPx || !exitPx || entryPx <= 0 || exitPx <= 0 || !buyDateStr) return null;
+    const t0 = new Date(buyDateStr + "T00:00:00Z").getTime();
+    const t1 = sellDateStr ? new Date(sellDateStr + "T00:00:00Z").getTime() : Date.now();
+    const days = (t1 - t0) / 86400000;
+    if (!Number.isFinite(days) || days < 0.5) return null;
+    const cagr = (Math.pow(exitPx / entryPx, 365.25 / days) - 1) * 100;
+    return Number.isFinite(cagr) ? cagr : null;
+  }
+  function fmtCagrCell(v) {
+    if (v === null || v === undefined || isNaN(v)) return `<td>—</td>`;
+    const cls = clsPct(v);
+    const exact = `${v >= 0 ? "+" : ""}${v.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
+    const disp = v > 9999 ? ">+9,999%" : (v < -99.9 ? "-99.9%" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`);
+    return `<td class="${cls}" title="Exact annualized: ${exact}">${disp}</td>`;
+  }
+
   const tBody = document.getElementById("trades-body");
   if (!data.recent_trades || data.recent_trades.length === 0) {
-    tBody.innerHTML = `<tr><td colspan="8" class="empty-msg">No paper trades executed yet.</td></tr>`;
+    tBody.innerHTML = `<tr><td colspan="10" class="empty-msg">No paper trades executed yet.</td></tr>`;
   } else {
-    tBody.innerHTML = data.recent_trades.map(tr => `
+    const chrono = [...data.recent_trades].reverse();
+    const openLots = new Map();
+    const rows = [];
+
+    for (const tr of chrono) {
+      const key = `${tr.arm}|${tr.ticker}`;
+      const qty = Number(tr.qty || 0);
+      const px = Number(tr.price || 0);
+      const fee = Number(tr.fee || 0);
+
+      if (tr.side === "BUY") {
+        if (!openLots.has(key)) {
+          openLots.set(key, {
+            arm: tr.arm, ticker: tr.ticker, buyDate: tr.date,
+            buyPrice: px, qty, fee, reason: tr.reason || "New entry"
+          });
+        } else {
+          const lot = openLots.get(key);
+          const newQty = lot.qty + qty;
+          if (newQty > 0) lot.buyPrice = (lot.qty * lot.buyPrice + qty * px) / newQty;
+          lot.qty = newQty;
+          lot.fee += fee;
+        }
+      } else if (tr.side === "SELL") {
+        const lot = openLots.get(key);
+        if (lot) {
+          const isFullExit = (tr.reason || "").toLowerCase().includes("exit") || qty >= lot.qty * 0.999;
+          const frac = isFullExit || lot.qty <= 0 ? 1 : Math.min(1, qty / lot.qty);
+          const allocBuyFee = lot.fee * frac;
+          const retPct = lot.buyPrice > 0 ? ((px / lot.buyPrice) - 1) * 100 : null;
+          rows.push({
+            date: tr.date, status: "Completed", arm: tr.arm, ticker: tr.ticker,
+            buyDate: lot.buyDate, buyPrice: lot.buyPrice,
+            sellDate: tr.date, sellPrice: px,
+            returnPct: retPct,
+            cagrPct: calcTradeCagr(lot.buyPrice, px, lot.buyDate, tr.date),
+            fee: allocBuyFee + fee,
+            reason: tr.reason || "Exit"
+          });
+          if (isFullExit) {
+            openLots.delete(key);
+          } else {
+            lot.qty = Math.max(0, lot.qty - qty);
+            lot.fee = Math.max(0, lot.fee - allocBuyFee);
+          }
+        } else {
+          rows.push({
+            date: tr.date, status: "Completed", arm: tr.arm, ticker: tr.ticker,
+            buyDate: null, buyPrice: null, sellDate: tr.date, sellPrice: px,
+            returnPct: null, cagrPct: null, fee, reason: tr.reason || "Exit"
+          });
+        }
+      }
+    }
+
+    // Add remaining open positions with live/current prices
+    for (const lot of openLots.values()) {
+      const holdings = data.arms?.[lot.arm]?.holdings || [];
+      const h = holdings.find(x => x.ticker === lot.ticker);
+      const currPx = h ? Number(h.current_price) : lot.buyPrice;
+      const retPct = lot.buyPrice > 0 ? ((currPx / lot.buyPrice) - 1) * 100 : null;
+      rows.push({
+        date: lot.buyDate, status: "Open", arm: lot.arm, ticker: lot.ticker,
+        buyDate: lot.buyDate, buyPrice: lot.buyPrice,
+        sellDate: null, sellPrice: currPx,
+        returnPct: retPct,
+        cagrPct: calcTradeCagr(lot.buyPrice, currPx, lot.buyDate, null),
+        fee: lot.fee,
+        reason: lot.reason
+      });
+    }
+
+    rows.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.status === "Open" ? -1 : 1));
+
+    tBody.innerHTML = rows.map(r => `
       <tr>
-        <td>${tr.date}</td>
-        <td>${ARM_META[tr.arm]?.label || tr.arm}</td>
-        <td class="${tr.side === "BUY" ? "side-buy" : "side-sell"}">${tr.side}</td>
-        <td><strong>${tr.ticker}</strong></td>
-        <td>$${Number(tr.price).toLocaleString()}</td>
-        <td>$${Number(tr.notional).toLocaleString()}</td>
-        <td>$${Number(tr.fee).toFixed(2)}</td>
-        <td style="color:var(--muted)">${tr.reason}</td>
+        <td>${r.date || "—"}</td>
+        <td><span class="${r.status === "Open" ? "status-open" : "status-done"}">${r.status}</span></td>
+        <td>${ARM_META[r.arm]?.label || r.arm}</td>
+        <td><strong>${escHtml(r.ticker)}</strong></td>
+        <td>${fmtPx(r.buyPrice)}<div class="sub-date">${r.buyDate || "—"}</div></td>
+        <td>${fmtPx(r.sellPrice)}<div class="sub-date">${r.status === "Open" ? "Current" : (r.sellDate || "—")}</div></td>
+        <td class="${r.returnPct === null ? "" : clsPct(r.returnPct)}">${fmtPct(r.returnPct)}</td>
+        ${fmtCagrCell(r.cagrPct)}
+        <td>$${Number(r.fee || 0).toFixed(2)}</td>
+        <td style="color:var(--muted)">${escHtml(r.reason)}</td>
       </tr>`).join("");
   }
 
