@@ -208,7 +208,7 @@
     <table>
       <thead>
         <tr>
-          <th>Date</th><th>Status</th><th>Arm</th><th>Ticker</th><th>Buy</th><th>Sell</th><th>Return</th><th>CAGR</th><th>Fee</th><th>Reason</th>
+          <th>Date</th><th>Status</th><th>Arm</th><th>Ticker</th><th>Buy</th><th>Sell</th><th>Days Held</th><th>Return</th><th>CAGR</th><th>Fee</th><th>Reason</th>
         </tr>
       </thead>
       <tbody id="trades-body"></tbody>
@@ -515,6 +515,17 @@ function renderDashboard(data) {
     const n = Number(px);
     return "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: n < 1 ? 6 : 3 });
   }
+  function calcDaysHeld(buyDateStr, sellDateStr) {
+    if (!buyDateStr) return null;
+    const t0 = new Date(buyDateStr + "T00:00:00Z").getTime();
+    const t1 = sellDateStr ? new Date(sellDateStr + "T00:00:00Z").getTime() : Date.now();
+    const days = (t1 - t0) / 86400000;
+    return Number.isFinite(days) && days >= 0 ? days : null;
+  }
+  function fmtDays(d, isOpen) {
+    if (d === null || d === undefined || isNaN(d)) return "—";
+    return isOpen ? d.toFixed(1) : String(Math.round(d));
+  }
   function calcTradeCagr(entryPx, exitPx, buyDateStr, sellDateStr) {
     if (!entryPx || !exitPx || entryPx <= 0 || exitPx <= 0 || !buyDateStr) return null;
     const t0 = new Date(buyDateStr + "T00:00:00Z").getTime();
@@ -534,7 +545,7 @@ function renderDashboard(data) {
 
   const tBody = document.getElementById("trades-body");
   if (!data.recent_trades || data.recent_trades.length === 0) {
-    tBody.innerHTML = `<tr><td colspan="10" class="empty-msg">No paper trades executed yet.</td></tr>`;
+    tBody.innerHTML = `<tr><td colspan="11" class="empty-msg">No paper trades executed yet.</td></tr>`;
   } else {
     const chrono = [...data.recent_trades].reverse();
     const openLots = new Map();
@@ -618,6 +629,7 @@ function renderDashboard(data) {
         <td><strong>${escHtml(r.ticker)}</strong></td>
         <td>${fmtPx(r.buyPrice)}<div class="sub-date">${r.buyDate || "—"}</div></td>
         <td>${fmtPx(r.sellPrice)}<div class="sub-date">${r.status === "Open" ? "Current" : (r.sellDate || "—")}</div></td>
+        <td>${fmtDays(calcDaysHeld(r.buyDate, r.sellDate), r.status === "Open")}</td>
         <td class="${r.returnPct === null ? "" : clsPct(r.returnPct)}">${fmtPct(r.returnPct)}</td>
         ${fmtCagrCell(r.cagrPct)}
         <td>$${Number(r.fee || 0).toFixed(2)}</td>
