@@ -26,10 +26,17 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 9755.49
+        },
+        {
+          "date": "2026-12-30",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 10142.42
         }
       ],
       "trades": [],
-      "last_notes": "BTC Bull Gate OFF (z_ma=-1.938 < 0). Holding 100% cash."
+      "last_notes": "BTC Bull Gate OFF (z_ma=-1.8 < 0). Holding 100% cash."
     },
     "hybrid": {
       "cash": 10000.0,
@@ -55,16 +62,23 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 9755.49
+        },
+        {
+          "date": "2026-12-30",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 10142.42
         }
       ],
       "trades": [],
       "last_notes": "No Goose holds active (BTC gate or 0 signals); Hybrid in 100% cash."
     },
     "pure_gemini": {
-      "cash": 4875.3013084097765,
+      "cash": 5302.289146574178,
       "positions": {
         "ZEC-USD": {
-          "qty": 3.144388782178071,
+          "qty": 2.7042725137142916,
           "avg_entry_price": 795.0670776367188,
           "entry_date": "2026-12-27"
         },
@@ -95,6 +109,13 @@
           "cash": 4875.3,
           "exposure_pct": 51.9,
           "btc_equity": 9755.49
+        },
+        {
+          "date": "2026-12-30",
+          "equity": 10529.78,
+          "cash": 5302.29,
+          "exposure_pct": 49.6,
+          "btc_equity": 10142.42
         }
       ],
       "trades": [
@@ -137,9 +158,19 @@
           "notional": 2534.42,
           "fee": 8.87,
           "reason": "New entry"
+        },
+        {
+          "date": "2026-12-30",
+          "side": "SELL",
+          "ticker": "ZEC-USD",
+          "qty": 0.440116,
+          "price": 973.578064,
+          "notional": 428.49,
+          "fee": 1.5,
+          "reason": "Rebalance trim (>3% deadband)"
         }
       ],
-      "last_notes": "BTC remains in a bearish macro regime with negative momentum, while TAO22974 is dropped immediately due to a severe risk flag and security exploit. ZEC is retained on strong relative performance and ETF inflows, and OKB is added as a defensive challenger showing robust ecosystem growth and positive momentum."
+      "last_notes": "BTC is in a bearish regime with a z_ma of -1.8, but our incumbent holdings continue to display strong relative momentum and high probabilities of beating BTC. Applying anti-churn hysteresis, we retain ZEC-USD and OKB-USD as no challengers clear the required threshold."
     }
   },
   "llm_usage_log": [
@@ -172,24 +203,26 @@
       "calls": 9,
       "cost_usd": 0.115729,
       "status": "success"
+    },
+    {
+      "date": "2026-12-30",
+      "model": "gemini-3.5-flash-lite",
+      "tokens_in": 4390,
+      "tokens_out": 945,
+      "search_queries": 9,
+      "calls": 9,
+      "cost_usd": 0.12968,
+      "status": "success"
     }
   ],
   "latest_assessments": {
     "ZEC-USD": {
       "ticker": "ZEC-USD",
-      "prob_beat_btc_14d": 0.72,
+      "prob_beat_btc_14d": 0.68,
       "fundamental_score": 4,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Zcash is outperforming significantly due to strong spot ETF inflows and intense positive momentum from post-quantum cryptography upgrade announcements (Hinoki/NU9 roadmap)."
-    },
-    "TAO22974-USD": {
-      "ticker": "TAO22974-USD",
-      "prob_beat_btc_14d": 0.15,
-      "fundamental_score": 1,
-      "confidence": 5,
-      "risk_flag": "hack_or_exploit",
-      "rationale": "Bittensor halted block production on December 30, 2026 due to a suspected severe security exploit linked to its post-quantum key migration mechanism, resulting in multi-million dollar token dumps and exchange deposit suspensions."
+      "rationale": "Zcash is benefiting from strong institutional inflows into its US spot ETF and positive momentum surrounding post-quantum security upgrades (Hinoki), helping it dramatically outperform BTC."
     },
     "OKB-USD": {
       "ticker": "OKB-USD",
@@ -197,23 +230,7 @@
       "fundamental_score": 4,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "OKB has shown positive momentum, supported by strong network activity on OKX's X Layer (which recently surpassed 10 million daily transactions) and robust compliance-driven European growth under MiCA."
-    },
-    "AAVE-USD": {
-      "ticker": "AAVE-USD",
-      "prob_beat_btc_14d": 0.48,
-      "fundamental_score": 3,
-      "confidence": 4,
-      "risk_flag": "other",
-      "rationale": "Aave DAO recently approved up to $63 million in treasury funds to cover lingering bad debt from the April Kelp exploit, alongside ongoing governance focus on freezing risky staking tokens and managing competition from newer lending protocols like Morpho."
-    },
-    "BSV-USD": {
-      "ticker": "BSV-USD",
-      "prob_beat_btc_14d": 0.45,
-      "fundamental_score": 2,
-      "confidence": 4,
-      "risk_flag": "none",
-      "rationale": "Bitcoin SV exhibits low relative volume and a weak macro-technical backdrop trading well below its moving averages, despite minor recent updates to Teranode software."
+      "rationale": "OKB gained momentum as OKX's layer-2 network X Layer crossed 10 million daily transactions and expanded DeFi activity, supported by fixed supply dynamics."
     },
     "UNI7083-USD": {
       "ticker": "UNI7083-USD",
@@ -221,31 +238,55 @@
       "fundamental_score": 3,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Uniswap has maintained solid multi-chain DEX market share and strong volume stats heading into year-end 2026, though short-term price momentum remains bound by resistance levels and mixed spot/derivatives flows."
+      "rationale": "Uniswap closed out 2026 with strong protocol volumes exceeding $690 billion and expanding v4 fee structures across additional networks, though short-term price momentum remains bound by a neutral technical range."
+    },
+    "AAVE-USD": {
+      "ticker": "AAVE-USD",
+      "prob_beat_btc_14d": 0.52,
+      "fundamental_score": 4,
+      "confidence": 4,
+      "risk_flag": "none",
+      "rationale": "Aave recently resolved its Ethereum bad debt shortfall via a DAO-approved recovery plan without selling native tokens, and strong protocol adoption supports steady sentiment."
     },
     "XMR-USD": {
       "ticker": "XMR-USD",
-      "prob_beat_btc_14d": 0.35,
+      "prob_beat_btc_14d": 0.4,
       "fundamental_score": 2,
       "confidence": 4,
       "risk_flag": "delisting_risk",
-      "rationale": "Monero is facing ongoing exchange headwinds, with major platforms like KuCoin closing XMR withdrawals at the end of December 2026 amid increasing regulatory and compliance pressures on privacy coins."
+      "rationale": "Monero faces severe structural headwinds from ongoing centralized exchange delistings, with KuCoin closing XMR withdrawals imminently, constraining major liquidity channels ahead of upcoming EU AML rules."
+    },
+    "BSV-USD": {
+      "ticker": "BSV-USD",
+      "prob_beat_btc_14d": 0.45,
+      "fundamental_score": 2,
+      "confidence": 4,
+      "risk_flag": "none",
+      "rationale": "Bitcoin SV exhibits low relative volume and a lagging trend relative to major crypto assets, though node and developer tool updates continue to see minor releases."
     },
     "ETH-USD": {
       "ticker": "ETH-USD",
+      "prob_beat_btc_14d": 0.48,
+      "fundamental_score": 3,
+      "confidence": 4,
+      "risk_flag": "none",
+      "rationale": "Ethereum is recovering from recent December lows near $1,250 and navigating preparations for quantum-resistance upgrades (EIP-8141/EIP-8560), though lower active addresses and mixed ETF flows keep short-term momentum relatively neutral versus Bitcoin."
+    },
+    "DASH-USD": {
+      "ticker": "DASH-USD",
       "prob_beat_btc_14d": 0.52,
       "fundamental_score": 3,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Ethereum shows mixed near-term signals with whale accumulation balancing subdued active addresses and macro pressure, keeping its performance outlook closely aligned with Bitcoin."
+      "rationale": "Dash has experienced a short-term price surge alongside positive momentum in privacy and payments tokens, bolstered by upcoming post-quantum security upgrade milestones and rising volume."
     }
   },
   "latest_btc_regime": {
-    "date": "2026-12-29",
-    "btc_price": 48033.08,
-    "btc_z_ma": -1.938,
+    "date": "2026-12-30",
+    "btc_price": 49938.2,
+    "btc_z_ma": -1.8,
     "is_bull": false,
     "failed_downloads": 0
   },
-  "last_run_date": "2026-12-29"
+  "last_run_date": "2026-12-30"
 }

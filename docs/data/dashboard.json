@@ -1,21 +1,21 @@
 {
-  "updated_at_utc": "2026-12-30 11:53 UTC",
-  "last_run_date": "2026-12-29",
+  "updated_at_utc": "2026-12-31 11:02 UTC",
+  "last_run_date": "2026-12-30",
   "starting_cash": 10000.0,
   "btc_regime": {
-    "date": "2026-12-29",
-    "btc_price": 48033.08,
-    "btc_z_ma": -1.938,
+    "date": "2026-12-30",
+    "btc_price": 49938.2,
+    "btc_z_ma": -1.8,
     "is_bull": false,
     "failed_downloads": 0
   },
-  "btc_return_pct": -2.45,
+  "btc_return_pct": 1.42,
   "btc_cagr_pct": null,
   "gemini_juice_30d": {
-    "cost_usd": 0.3471,
-    "calls": 27,
-    "tokens": 16113,
-    "searches": 24,
+    "cost_usd": 0.4768,
+    "calls": 36,
+    "tokens": 21448,
+    "searches": 33,
     "model": "gemini-3.5-flash-lite"
   },
   "arms": {
@@ -24,10 +24,10 @@
       "cash": 10000.0,
       "return_pct": 0.0,
       "cagr_pct": null,
-      "alpha_vs_btc_pct": 2.45,
+      "alpha_vs_btc_pct": -1.42,
       "max_dd_pct": 0.0,
       "exposure_pct": 0.0,
-      "last_notes": "BTC Bull Gate OFF (z_ma=-1.938 < 0). Holding 100% cash.",
+      "last_notes": "BTC Bull Gate OFF (z_ma=-1.8 < 0). Holding 100% cash.",
       "holdings": [],
       "equity_history": [
         {
@@ -50,6 +50,13 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 9755.49
+        },
+        {
+          "date": "2026-12-30",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 10142.42
         }
       ]
     },
@@ -58,7 +65,7 @@
       "cash": 10000.0,
       "return_pct": 0.0,
       "cagr_pct": null,
-      "alpha_vs_btc_pct": 2.45,
+      "alpha_vs_btc_pct": -1.42,
       "max_dd_pct": 0.0,
       "exposure_pct": 0.0,
       "last_notes": "No Goose holds active (BTC gate or 0 signals); Hybrid in 100% cash.",
@@ -84,40 +91,47 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 9755.49
+        },
+        {
+          "date": "2026-12-30",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 10142.42
         }
       ]
     },
     "pure_gemini": {
-      "equity": 10128.81,
-      "cash": 4875.3,
-      "return_pct": 1.29,
+      "equity": 10529.78,
+      "cash": 5302.29,
+      "return_pct": 5.3,
       "cagr_pct": null,
-      "alpha_vs_btc_pct": 3.74,
+      "alpha_vs_btc_pct": 3.88,
       "max_dd_pct": -0.1,
-      "exposure_pct": 51.9,
-      "last_notes": "BTC remains in a bearish macro regime with negative momentum, while TAO22974 is dropped immediately due to a severe risk flag and security exploit. ZEC is retained on strong relative performance and ETF inflows, and OKB is added as a defensive challenger showing robust ecosystem growth and positive momentum.",
+      "exposure_pct": 49.6,
+      "last_notes": "BTC is in a bearish regime with a z_ma of -1.8, but our incumbent holdings continue to display strong relative momentum and high probabilities of beating BTC. Applying anti-churn hysteresis, we retain ZEC-USD and OKB-USD as no challengers clear the required threshold.",
       "holdings": [
         {
           "ticker": "ZEC-USD",
-          "weight_pct": 26.8,
+          "weight_pct": 25.0,
           "entry_price": 795.067078,
-          "current_price": 864.744141,
+          "current_price": 973.578064,
           "entry_date": "2026-12-27",
-          "pnl_pct": 8.76,
+          "pnl_pct": 22.45,
           "risk_flag": "none",
-          "prob_beat_btc_14d": 0.72,
-          "rationale": "Zcash is outperforming significantly due to strong spot ETF inflows and intense positive momentum from post-quantum cryptography upgrade announcements (Hinoki/NU9 roadmap)."
+          "prob_beat_btc_14d": 0.68,
+          "rationale": "Zcash is benefiting from strong institutional inflows into its US spot ETF and positive momentum surrounding post-quantum security upgrades (Hinoki), helping it dramatically outperform BTC."
         },
         {
           "ticker": "OKB-USD",
-          "weight_pct": 25.0,
+          "weight_pct": 24.6,
           "entry_price": 86.818542,
-          "current_price": 86.818542,
+          "current_price": 88.882492,
           "entry_date": "2026-12-29",
-          "pnl_pct": 0.0,
+          "pnl_pct": 2.38,
           "risk_flag": "none",
           "prob_beat_btc_14d": 0.58,
-          "rationale": "OKB has shown positive momentum, supported by strong network activity on OKX's X Layer (which recently surpassed 10 million daily transactions) and robust compliance-driven European growth under MiCA."
+          "rationale": "OKB gained momentum as OKX's layer-2 network X Layer crossed 10 million daily transactions and expanded DeFi activity, supported by fixed supply dynamics."
         }
       ],
       "equity_history": [
@@ -141,11 +155,29 @@
           "cash": 4875.3,
           "exposure_pct": 51.9,
           "btc_equity": 9755.49
+        },
+        {
+          "date": "2026-12-30",
+          "equity": 10529.78,
+          "cash": 5302.29,
+          "exposure_pct": 49.6,
+          "btc_equity": 10142.42
         }
       ]
     }
   },
   "recent_trades": [
+    {
+      "arm": "pure_gemini",
+      "date": "2026-12-30",
+      "side": "SELL",
+      "ticker": "ZEC-USD",
+      "qty": 0.440116,
+      "price": 973.578064,
+      "notional": 428.49,
+      "fee": 1.5,
+      "reason": "Rebalance trim (>3% deadband)"
+    },
     {
       "arm": "pure_gemini",
       "date": "2026-12-29",
@@ -192,6 +224,16 @@
     }
   ],
   "llm_usage_recent": [
+    {
+      "date": "2026-12-30",
+      "model": "gemini-3.5-flash-lite",
+      "tokens_in": 4390,
+      "tokens_out": 945,
+      "search_queries": 9,
+      "calls": 9,
+      "cost_usd": 0.12968,
+      "status": "success"
+    },
     {
       "date": "2026-12-29",
       "model": "gemini-3.5-flash-lite",
