@@ -33,10 +33,17 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 10142.42
+        },
+        {
+          "date": "2026-12-31",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 10017.51
         }
       ],
       "trades": [],
-      "last_notes": "BTC Bull Gate OFF (z_ma=-1.8 < 0). Holding 100% cash."
+      "last_notes": "BTC Bull Gate OFF (z_ma=-1.894 < 0). Holding 100% cash."
     },
     "hybrid": {
       "cash": 10000.0,
@@ -69,6 +76,13 @@
           "cash": 10000.0,
           "exposure_pct": 0.0,
           "btc_equity": 10142.42
+        },
+        {
+          "date": "2026-12-31",
+          "equity": 10000.0,
+          "cash": 10000.0,
+          "exposure_pct": 0.0,
+          "btc_equity": 10017.51
         }
       ],
       "trades": [],
@@ -116,6 +130,13 @@
           "cash": 5302.29,
           "exposure_pct": 49.6,
           "btc_equity": 10142.42
+        },
+        {
+          "date": "2026-12-31",
+          "equity": 10677.86,
+          "cash": 5302.29,
+          "exposure_pct": 50.3,
+          "btc_equity": 10017.51
         }
       ],
       "trades": [
@@ -170,7 +191,7 @@
           "reason": "Rebalance trim (>3% deadband)"
         }
       ],
-      "last_notes": "BTC is in a bearish regime with a z_ma of -1.8, but our incumbent holdings continue to display strong relative momentum and high probabilities of beating BTC. Applying anti-churn hysteresis, we retain ZEC-USD and OKB-USD as no challengers clear the required threshold."
+      "last_notes": "BTC is in a strong macro downtrend with a negative z_ma, so risk is managed by retaining our top momentum and fundamental leaders under anti-churn rules. ZEC and OKB continue to show relative strength and robust fundamental drivers."
     }
   },
   "llm_usage_log": [
@@ -213,48 +234,50 @@
       "calls": 9,
       "cost_usd": 0.12968,
       "status": "success"
+    },
+    {
+      "date": "2026-12-31",
+      "model": "gemini-3.5-flash-lite",
+      "tokens_in": 4426,
+      "tokens_out": 962,
+      "search_queries": 8,
+      "calls": 9,
+      "cost_usd": 0.115733,
+      "status": "success"
     }
   ],
   "latest_assessments": {
     "ZEC-USD": {
       "ticker": "ZEC-USD",
-      "prob_beat_btc_14d": 0.68,
+      "prob_beat_btc_14d": 0.72,
       "fundamental_score": 4,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Zcash is benefiting from strong institutional inflows into its US spot ETF and positive momentum surrounding post-quantum security upgrades (Hinoki), helping it dramatically outperform BTC."
+      "rationale": "Zcash is benefiting from strong spot ETF inflows, surging past $1,000, alongside momentum from the newly announced Hinoki post-quantum zero-knowledge proof upgrade."
     },
     "OKB-USD": {
       "ticker": "OKB-USD",
-      "prob_beat_btc_14d": 0.58,
+      "prob_beat_btc_14d": 0.55,
       "fundamental_score": 4,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "OKB gained momentum as OKX's layer-2 network X Layer crossed 10 million daily transactions and expanded DeFi activity, supported by fixed supply dynamics."
+      "rationale": "OKB recently outperformed following a massive spike in transaction activity on OKX's Layer 2 network, X Layer, which surpassed 10 million daily transactions and strong total value locked metrics."
+    },
+    "XMR-USD": {
+      "ticker": "XMR-USD",
+      "prob_beat_btc_14d": 0.42,
+      "fundamental_score": 2,
+      "confidence": 4,
+      "risk_flag": "delisting_risk",
+      "rationale": "Monero continues to face severe centralized exchange delistings (such as KuCoin and MEXC) due to upcoming regulatory compliance pressure like the EU AMLR, capping structural upside despite recent post-quantum roadmap announcements and niche wallet yield programs."
     },
     "UNI7083-USD": {
       "ticker": "UNI7083-USD",
       "prob_beat_btc_14d": 0.52,
-      "fundamental_score": 3,
-      "confidence": 4,
-      "risk_flag": "none",
-      "rationale": "Uniswap closed out 2026 with strong protocol volumes exceeding $690 billion and expanding v4 fee structures across additional networks, though short-term price momentum remains bound by a neutral technical range."
-    },
-    "AAVE-USD": {
-      "ticker": "AAVE-USD",
-      "prob_beat_btc_14d": 0.52,
       "fundamental_score": 4,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Aave recently resolved its Ethereum bad debt shortfall via a DAO-approved recovery plan without selling native tokens, and strong protocol adoption supports steady sentiment."
-    },
-    "XMR-USD": {
-      "ticker": "XMR-USD",
-      "prob_beat_btc_14d": 0.4,
-      "fundamental_score": 2,
-      "confidence": 4,
-      "risk_flag": "delisting_risk",
-      "rationale": "Monero faces severe structural headwinds from ongoing centralized exchange delistings, with KuCoin closing XMR withdrawals imminently, constraining major liquidity channels ahead of upcoming EU AML rules."
+      "rationale": "Uniswap closed out 2026 with strong fundamental adoption metrics, including over $690 billion in annual trading volume and expansion of fee-program networks, though technical resistance near $4.80-$5.00 limits immediate upside against Bitcoin."
     },
     "BSV-USD": {
       "ticker": "BSV-USD",
@@ -262,31 +285,39 @@
       "fundamental_score": 2,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Bitcoin SV exhibits low relative volume and a lagging trend relative to major crypto assets, though node and developer tool updates continue to see minor releases."
+      "rationale": "Bitcoin SV trades under persistent downtrend pressure with below-average relative volume and weak momentum against a challenging broader crypto background."
     },
-    "ETH-USD": {
-      "ticker": "ETH-USD",
+    "AAVE-USD": {
+      "ticker": "AAVE-USD",
       "prob_beat_btc_14d": 0.48,
       "fundamental_score": 3,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Ethereum is recovering from recent December lows near $1,250 and navigating preparations for quantum-resistance upgrades (EIP-8141/EIP-8560), though lower active addresses and mixed ETF flows keep short-term momentum relatively neutral versus Bitcoin."
+      "rationale": "Aave successfully cleared $83.7 million in legacy bad debt from the April Kelp DAO exploit via treasury and partner funds, though overall TVL and loan books have faced headwinds."
     },
-    "DASH-USD": {
-      "ticker": "DASH-USD",
-      "prob_beat_btc_14d": 0.52,
+    "ETH-USD": {
+      "ticker": "ETH-USD",
+      "prob_beat_btc_14d": 0.5,
       "fundamental_score": 3,
       "confidence": 4,
       "risk_flag": "none",
-      "rationale": "Dash has experienced a short-term price surge alongside positive momentum in privacy and payments tokens, bolstered by upcoming post-quantum security upgrade milestones and rising volume."
+      "rationale": "Ethereum finished 2026 under heavy downside pressure alongside a broader market correction, but recent whale accumulation and upcoming upgrade preparations (EIP-8560) position it neutrally relative to Bitcoin in the short term."
+    },
+    "LTC-USD": {
+      "ticker": "LTC-USD",
+      "prob_beat_btc_14d": 0.52,
+      "fundamental_score": 3,
+      "confidence": 3,
+      "risk_flag": "none",
+      "rationale": "Litecoin experienced a surge in on-chain activity and address growth at year-end alongside steady institutional accumulation via its spot ETF, balancing out weak short-term price momentum and depressed moving averages."
     }
   },
   "latest_btc_regime": {
-    "date": "2026-12-30",
-    "btc_price": 49938.2,
-    "btc_z_ma": -1.8,
+    "date": "2026-12-31",
+    "btc_price": 49323.19,
+    "btc_z_ma": -1.894,
     "is_bull": false,
     "failed_downloads": 0
   },
-  "last_run_date": "2026-12-30"
+  "last_run_date": "2026-12-31"
 }
